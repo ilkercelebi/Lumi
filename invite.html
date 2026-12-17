@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Join me on Lumi</title>
+  <style>
+    :root { --pink:#ff6f91; --peach:#fff4ec; --ink:#2d1b33; --mute:#7a6a80; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+           background:linear-gradient(160deg,#fff4ec,#ffe3ea); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); }
+    main { width:min(440px,92vw); text-align:center; padding:32px 24px; }
+    img { width:140px; height:140px; object-fit:contain; }
+    h1 { font-size:26px; margin:12px 0 6px; }
+    p { color:var(--mute); line-height:1.45; margin:6px 0; }
+    .code { margin:20px 0 6px; padding:16px; background:#fff; border-radius:18px; font-size:34px; font-weight:800; letter-spacing:8px;
+            color:var(--pink); box-shadow:0 8px 24px rgba(255,111,145,.18); }
+    button, a.btn { display:block; width:100%; margin-top:12px; padding:15px; border:0; border-radius:16px; font-size:16px; font-weight:700;
+                    text-decoration:none; cursor:pointer; }
+    .copy { background:#fff; color:var(--ink); }
+    .store { background:linear-gradient(90deg,#ff7a95,#ffb089); color:#fff; }
+    .store.off { background:#e8dfe6; color:#9a8da0; pointer-events:none; }
+    .hidden { display:none !important; }
+    small { display:block; margin-top:18px; color:var(--mute); }
+  </style>
+</head>
+<body>
+<main>
+  <img src="https://ai-dev1234.github.io/Lumi/mascot.png" alt="Lumi" onerror="this.style.display='none'" />
+  <h1 id="title"></h1>
+  <p id="lead"></p>
+  <div class="code hidden" id="code"></div>
+  <button class="copy hidden" id="copy"></button>
+  <a class="btn store" id="ios" href="https://apps.apple.com/app/id6761337793"></a>
+  <a class="btn store" id="android" href="#"></a>
+  <small id="how"></small>
+</main>
+<script>
+  // Google Play yayına girdiğinde true yapın.
+  const PLAY_LIVE = false;
+  const PLAY_URL = "https://play.google.com/store/apps/details?id=com.ilkerai.lumi";
+
+  const L = {
+    en: { title:"Join me on Lumi 💕", lead:"Download the app, then enter this invite code to connect with me.", copy:"Copy code", copied:"Copied ✓", ios:"Download on the App Store", android:"Get it on Google Play", soon:"Coming soon to Google Play", how:"Open Lumi → Link partner → Enter code." },
+    tr: { title:"Lumi'de bana katıl 💕", lead:"Uygulamayı indir, sonra bu davet kodunu girerek benimle eşleş.", copy:"Kodu kopyala", copied:"Kopyalandı ✓", ios:"App Store'dan indir", android:"Google Play'den indir", soon:"Google Play'de çok yakında", how:"Lumi'yi aç → Partner bağla → Kodu gir." },
+    ru: { title:"Присоединяйся ко мне в Lumi 💕", lead:"Скачай приложение и введи этот код приглашения, чтобы связаться со мной.", copy:"Скопировать код", copied:"Скопировано ✓", ios:"Скачать в App Store", android:"Скачать в Google Play", soon:"Скоро в Google Play", how:"Открой Lumi → Связать партнёра → Введи код." },
+    de: { title:"Komm zu mir auf Lumi 💕", lead:"Lade die App herunter und gib diesen Einladungscode ein, um dich mit mir zu verbinden.", copy:"Code kopieren", copied:"Kopiert ✓", ios:"Im App Store laden", android:"Bei Google Play laden", soon:"Bald bei Google Play", how:"Lumi öffnen → Partner verbinden → Code eingeben." },
+    es: { title:"Únete a mí en Lumi 💕", lead:"Descarga la app e introduce este código de invitación para conectar conmigo.", copy:"Copiar código", copied:"Copiado ✓", ios:"Descargar en App Store", android:"Disponible en Google Play", soon:"Pronto en Google Play", how:"Abre Lumi → Vincular pareja → Introduce el código." },
+    fr: { title:"Rejoins-moi sur Lumi 💕", lead:"Télécharge l'appli puis saisis ce code d'invitation pour te connecter à moi.", copy:"Copier le code", copied:"Copié ✓", ios:"Télécharger sur l'App Store", android:"Disponible sur Google Play", soon:"Bientôt sur Google Play", how:"Ouvre Lumi → Lier le partenaire → Saisis le code." },
+    pt: { title:"Junte-se a mim no Lumi 💕", lead:"Baixe o app e digite este código de convite para se conectar comigo.", copy:"Copiar código", copied:"Copiado ✓", ios:"Baixar na App Store", android:"Disponível no Google Play", soon:"Em breve no Google Play", how:"Abra o Lumi → Vincular parceiro → Digite o código." }
+  };
+  const lang = (navigator.language || "en").slice(0, 2).toLowerCase();
+  const t = L[lang] || L.en;
+  const q = new URLSearchParams(location.search);
+  const code = (q.get("c") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 12).toUpperCase();
+  const ua = navigator.userAgent || "";
+  const isAndroid = /Android/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+
+  const $ = (id) => document.getElementById(id);
+  document.documentElement.lang = L[lang] ? lang : "en";
+  $("title").textContent = t.title;
+  $("lead").textContent = t.lead;
+  $("how").textContent = t.how;
+  $("ios").textContent = t.ios;
+
+  const android = $("android");
+  if (PLAY_LIVE) {
+    android.textContent = t.android;
+    android.href = PLAY_URL + (code ? "&referrer=" + encodeURIComponent("invite_code=" + code) : "");
+  } else {
+    android.textContent = t.soon;
+    android.classList.add("off");
+  }
+
+  if (code) {
+    $("code").textContent = code; $("code").classList.remove("hidden");
+    const c = $("copy"); c.textContent = t.copy; c.classList.remove("hidden");
+    c.onclick = async () => { try { await navigator.clipboard.writeText(code); c.textContent = t.copied; } catch (e) {} };
+  }
+  // Cihaza uygun mağaza önde; masaüstünde ikisi de görünür.
+  if (isIOS) android.classList.add("hidden");
+  if (isAndroid) $("ios").classList.add("hidden");
+</script>
+</body>
+</html>
